@@ -19,6 +19,7 @@ try
         case "first": First(); break;
         case "again": Again(); break;
         case "trail": Trail(); break;
+        case "big": Big(); break;
     }
     Console.WriteLine($"{part}: " + (nib.Wrong == 0 ? "everything worked" : $"{nib.Wrong} things are wrong"));
     return nib.Wrong;
@@ -202,6 +203,48 @@ void Again()
     nib.Stop();
 }
 
+// Everything larger, as on a laptop with a small sharp screen.
+void Big()
+{
+    if (!Hand.Scale(2)) { Console.WriteLine("the scale of this screen cannot be changed"); return; }
+    Thread.Sleep(1500);
+    nib.Start();
+    nib.Check(nib.Dpi == 144, $"the screen is at 150 % ({nib.Dpi})");
+    nib.Shot("big-library");
+    nib.Tap("Notebook");
+    nib.WaitFor(() => nib.Text("PageLabel") is "1 of 2" or "2 of 2", "the notebook opens");
+    nib.Tap("PreviousPage");
+    var page = nib.Page();
+    nib.WaitFor(() => nib.Text("Status").StartsWith("Read"), "handwriting is ready");
+    var (x, y) = (page.Left + page.Width * .3f, page.Top + page.Height * .75f);
+    nib.Stroke(Hand.Line(x, y, x + 300, y + 30, 60), beforeLift: () =>
+    {
+        Thread.Sleep(150);
+        nib.Check(nib.Ink(x + 150, y + 15, 5), "the line is exactly under the pen");
+    });
+    Thread.Sleep(300);
+    Hand.PenAway();
+    nib.Shot("big-page");
+    nib.Tap("Undo");
+    nib.Tap("Pen");
+    nib.Shot("big-pen-choices");
+    nib.Tap("PageMore");
+    nib.Shot("big-page-menu");
+    nib.Tap("MenuSettings");
+    nib.Shot("big-settings");
+    nib.Tap("Back");
+    nib.Stop();
+    Hand.Scale(0);
+
+    // Windows' ready-made pen, for comparison.
+    nib.StartPlain("--compare");
+    nib.Stroke(Hand.Line(700, 400, 1100, 500, 40));
+    Thread.Sleep(400);
+    nib.Shot("compare");
+    nib.Check(nib.Ink(900, 450, 20), "the window for comparing draws");
+    nib.Kill();
+}
+
 // Is the line that Windows itself draws really there? Only on machines that can show it.
 void Trail()
 {
@@ -251,6 +294,9 @@ public sealed class Driver(string exe, string shots)
         window = process.MainWindowHandle;
         Thread.Sleep(600);
     }
+
+    public uint Dpi => GetDpiForWindow(window);
+    public void StartPlain(string arguments) { process = Process.Start(new ProcessStartInfo(exe, arguments) { UseShellExecute = false })!; Thread.Sleep(4000); }
 
     public void Stop()
     {

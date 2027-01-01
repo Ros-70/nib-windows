@@ -147,6 +147,26 @@ public static unsafe class Hand
         return $"the mouse is at {p.X}, {p.Y} over {new string(name, 0, GetClassNameW(WindowFromPoint(p), name, 200))}";
     }
 
+    [DllImport("user32.dll")] private static extern int GetDisplayConfigBufferSizes(uint flags, out uint paths, out uint modes);
+    [DllImport("user32.dll")] private static extern int QueryDisplayConfig(uint flags, ref uint paths, byte* path, ref uint modes, byte* mode, IntPtr topology);
+    [DllImport("user32.dll")] private static extern int DisplayConfigSetDeviceInfo(byte* packet);
+
+    /// <summary>Makes everything on the screen larger, as in Windows' display settings. 0 is 100 %, 2 is 150 %.</summary>
+    public static bool Scale(int steps)
+    {
+        if (GetDisplayConfigBufferSizes(2, out var paths, out var modes) != 0 || paths == 0) return false;
+        var path = stackalloc byte[(int)paths * 72];
+        var mode = stackalloc byte[(int)modes * 64];
+        if (QueryDisplayConfig(2, ref paths, path, ref modes, mode, IntPtr.Zero) != 0) return false;
+        var packet = stackalloc byte[24];
+        *(int*)packet = -4;
+        *(int*)(packet + 4) = 24;
+        *(long*)(packet + 8) = *(long*)path;
+        *(int*)(packet + 16) = *(int*)(path + 8);
+        *(int*)(packet + 20) = steps;
+        return DisplayConfigSetDeviceInfo(packet) == 0;
+    }
+
     public static void MouseTo(double x, double y) { SetCursorPos((int)x, (int)y); Thread.Sleep(100); }
 
     public static void Keys(params byte[] keys)

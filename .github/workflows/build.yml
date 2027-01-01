@@ -47,6 +47,7 @@ jobs:
           Install # over the first one, as an update
           Drive again
           Drive trail
+          Drive big
           $uninstall = Get-ChildItem (Split-Path $env:NIB) -Filter unins*.exe | Select-Object -First 1
           Start-Process $uninstall.FullName '/VERYSILENT' -Wait; Start-Sleep 3
           if (Test-Path $env:NIB) { throw 'the app is still there after removing it' }
