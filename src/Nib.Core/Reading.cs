@@ -122,35 +122,19 @@ public static class Reading
         return groups;
     }
 
-    /// <summary>
-    /// Windows now and then leaves out most of a word in capitals: "MINT" becomes ":". When a guess has far fewer letters than
-    /// the ink has separate parts, each part is read by itself. Null: the guess is fine, or the parts are not plain letters.
-    /// </summary>
-    public static string? LetterByLetter(string guess, InkPoint[][] ink, float lineHeight, Func<InkPoint[][], IReadOnlyList<string>> read)
+    /// <summary>Windows joins numbers that stand apart: "36 90" becomes "3690". The gap on the page brings the space back.</summary>
+    public static string SpaceNumbers(string guess, InkPoint[][] ink, float lineHeight)
     {
+        if (guess.Length < 2 || !guess.All(char.IsDigit)) return guess;
         var groups = Groups(ink);
-        if (groups.Count is < 3 or > 24 || guess.Count(char.IsLetterOrDigit) > groups.Count * 0.6f) return null;
-        var letters = new List<char>();
-        foreach (var g in groups)
-        {
-            float left = g.Min(s => s.Min(p => p.X)), right = g.Max(s => s.Max(p => p.X)), top = g.Min(s => s.Min(p => p.Y)), bottom = g.Max(s => s.Max(p => p.Y));
-            if (bottom - top < lineHeight * 0.15f) return null; // a dot or a dash
-            if (right - left < (bottom - top) * 0.15f) { letters.Add('|'); continue; }
-            var one = read([.. g]).Select(t => t.Trim()).FirstOrDefault(t => t.Length == 1 && char.IsLetterOrDigit(t[0]));
-            if (one == null) return null;
-            letters.Add(one[0]);
-        }
-        var known = letters.Where(c => c != '|').ToList();
-        if (known.Count == 0) return null;
-        // A straight line is an I among capitals, a 1 among digits and otherwise an l.
-        var line = known.Count(char.IsDigit) * 2 > known.Count ? '1' : known.Count(char.IsUpper) * 2 >= known.Count ? 'I' : 'l';
-        var text = new System.Text.StringBuilder();
-        for (var i = 0; i < groups.Count; i++)
-        {
-            if (i > 0 && groups[i].Min(s => s.Min(p => p.X)) - groups[i - 1].Max(s => s.Max(p => p.X)) > lineHeight * 0.3f) text.Append(' ');
-            text.Append(letters[i] != '|' ? line == 'I' ? char.ToUpperInvariant(letters[i]) : letters[i] : line);
-        }
-        return text.ToString();
+        if (groups.Count != guess.Length) return guess;
+        float Left(int i) => groups[i].Min(s => s.Min(p => p.X));
+        float Right(int i) => groups[i].Max(s => s.Max(p => p.X));
+        var gaps = Enumerable.Range(1, groups.Count - 1).Select(i => Left(i) - Right(i - 1)).ToList();
+        var usual = gaps.Order().ElementAt((gaps.Count - 1) / 2);
+        var text = guess[..1];
+        for (var i = 1; i < guess.Length; i++) text += (gaps[i - 1] > lineHeight * 0.3f && gaps[i - 1] > usual * 2f ? " " : "") + guess[i];
+        return text;
     }
 
     /// <summary>Letters that are easily mistaken for digits.</summary>

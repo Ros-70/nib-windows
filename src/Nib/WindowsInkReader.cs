@@ -15,7 +15,7 @@ public sealed class NoEnglishHandwritingException() : Exception("English handwri
 public sealed class WindowsInkReader : ILineReader
 {
     /// <summary>A ruled line on paper is about 11 mm high; the recognizer counts in hundredths of a millimetre.</summary>
-    public static float LineHeight = 1092f;
+    private const float LineHeight = 1092f;
     private static readonly Guid InkDisp = new("937C1A34-151D-4610-9CA6-A8CC9BDB5D83");
 
     private readonly dynamic recognizer;
@@ -46,6 +46,9 @@ public sealed class WindowsInkReader : ILineReader
     public IReadOnlyList<string> Read(InkPoint[][] strokes, float lineHeight)
     {
         var scale = LineHeight / lineHeight;
+        // Windows drops letters made of perfectly straight lines ("MINT" became ":"), as no hand draws them. An unsteadiness of
+        // a thirtieth of a millimetre, far less than any pen's own, prevents that.
+        int Hand(float v, int i) => (int)MathF.Round(v * scale + 3f * MathF.Sin(i * 2.4f));
         // Everything is handed back to Windows at once, not at some later time when it may be closing.
         var used = new Stack<object>();
         dynamic Mine(dynamic? o) { if (o is not null) used.Push(o); return o!; }
@@ -56,7 +59,7 @@ public sealed class WindowsInkReader : ILineReader
             foreach (var s in strokes)
             {
                 var packed = new int[s.Length * 2];
-                for (var i = 0; i < s.Length; i++) { packed[2 * i] = (int)(s[i].X * scale); packed[2 * i + 1] = (int)(s[i].Y * scale); }
+                for (var i = 0; i < s.Length; i++) { packed[2 * i] = Hand(s[i].X, i); packed[2 * i + 1] = Hand(s[i].Y, i + 7); }
                 Mine(ink.CreateStroke(packed, null));
             }
             dynamic all = Mine(ink.Strokes);
