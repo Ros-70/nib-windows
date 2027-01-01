@@ -78,7 +78,9 @@ public sealed class HandwritingRecognizer(Func<ILineReader> open) : IDisposable
         foreach (var piece in Reading.Pieces(line, lineHeight))
         {
             if (piece.Sign != null) { texts.Add(piece.Sign); continue; }
-            texts.Add(Reading.Best([.. reader!.Read(piece.Ink!, lineHeight).Select(t => t.Trim())]));
+            IReadOnlyList<string> Guesses(InkPoint[][] ink) => [.. reader!.Read(ink, lineHeight).Select(t => t.Trim())];
+            var best = Reading.Best(Guesses(piece.Ink!));
+            texts.Add(Reading.LetterByLetter(best, piece.Ink!, lineHeight, Guesses) ?? best);
         }
         return string.Join(" ", texts.Where(t => !string.IsNullOrWhiteSpace(t)));
     }

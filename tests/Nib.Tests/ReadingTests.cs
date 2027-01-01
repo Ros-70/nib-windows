@@ -54,13 +54,6 @@ public class ReadingTests(ITestOutputHelper log)
         }
     }
 
-    [Fact] public void Guesses()
-    {
-        using var r = (WindowsInkReader)WindowsInkReader.Open();
-        foreach (var f in new[] { 0, 16, 4, 20, 18 }) foreach (var w in new[] { "MINT", "LIMIT", "NINE MEN", "INFORMATION", "mint", "limit", "36 90" })
-            { r.Flags = f; log.WriteLine($"guesses for {w} {f}: " + string.Join(" | ", r.Read([.. Strokes.Write(w, 120, 208, 62, 104).Select(s => s.Points)], 104))); }
-    }
-
     [Fact] public async Task OnlyTheChangedLineIsReadAgain()
     {
         using var r = new HandwritingRecognizer(WindowsInkReader.Open);

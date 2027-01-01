@@ -108,6 +108,51 @@ public static class Reading
         })];
     }
 
+    /// <summary>Parts of a line with a gap between them, from left to right: in capitals and numbers usually one letter each.</summary>
+    public static List<List<InkPoint[]>> Groups(InkPoint[][] ink)
+    {
+        var groups = new List<List<InkPoint[]>>();
+        var end = float.NegativeInfinity;
+        foreach (var s in ink.Where(s => s.Length > 0).OrderBy(s => s.Min(p => p.X)))
+        {
+            if (groups.Count == 0 || s.Min(p => p.X) > end) groups.Add([]);
+            groups[^1].Add(s);
+            end = Math.Max(end, s.Max(p => p.X));
+        }
+        return groups;
+    }
+
+    /// <summary>
+    /// Windows now and then leaves out most of a word in capitals: "MINT" becomes ":". When a guess has far fewer letters than
+    /// the ink has separate parts, each part is read by itself. Null: the guess is fine, or the parts are not plain letters.
+    /// </summary>
+    public static string? LetterByLetter(string guess, InkPoint[][] ink, float lineHeight, Func<InkPoint[][], IReadOnlyList<string>> read)
+    {
+        var groups = Groups(ink);
+        if (groups.Count is < 3 or > 24 || guess.Count(char.IsLetterOrDigit) > groups.Count * 0.6f) return null;
+        var letters = new List<char>();
+        foreach (var g in groups)
+        {
+            float left = g.Min(s => s.Min(p => p.X)), right = g.Max(s => s.Max(p => p.X)), top = g.Min(s => s.Min(p => p.Y)), bottom = g.Max(s => s.Max(p => p.Y));
+            if (bottom - top < lineHeight * 0.15f) return null; // a dot or a dash
+            if (right - left < (bottom - top) * 0.15f) { letters.Add('|'); continue; }
+            var one = read([.. g]).Select(t => t.Trim()).FirstOrDefault(t => t.Length == 1 && char.IsLetterOrDigit(t[0]));
+            if (one == null) return null;
+            letters.Add(one[0]);
+        }
+        var known = letters.Where(c => c != '|').ToList();
+        if (known.Count == 0) return null;
+        // A straight line is an I among capitals, a 1 among digits and otherwise an l.
+        var line = known.Count(char.IsDigit) * 2 > known.Count ? '1' : known.Count(char.IsUpper) * 2 >= known.Count ? 'I' : 'l';
+        var text = new System.Text.StringBuilder();
+        for (var i = 0; i < groups.Count; i++)
+        {
+            if (i > 0 && groups[i].Min(s => s.Min(p => p.X)) - groups[i - 1].Max(s => s.Max(p => p.X)) > lineHeight * 0.3f) text.Append(' ');
+            text.Append(letters[i] != '|' ? line == 'I' ? char.ToUpperInvariant(letters[i]) : letters[i] : line);
+        }
+        return text.ToString();
+    }
+
     /// <summary>Letters that are easily mistaken for digits.</summary>
     private const string Lookalikes = "OoDQIl|iSsBZzGgqb";
 
