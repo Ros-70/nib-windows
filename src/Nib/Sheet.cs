@@ -17,6 +17,7 @@ public sealed class Sheet : Window
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         ShowInTaskbar = false;
+        UseLayoutRounding = true;
         ResizeMode = ResizeMode.NoResize;
         WindowStartupLocation = WindowStartupLocation.Manual;
         Background = Ui.Color(0x80101A1Bu);

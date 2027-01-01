@@ -137,6 +137,16 @@ public static unsafe class Hand
         Thread.Sleep(150);
     }
 
+    [DllImport("user32.dll")] private static extern bool GetCursorPos(out Point p);
+    [DllImport("user32.dll")] private static extern IntPtr WindowFromPoint(Point p);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassNameW(IntPtr h, char* name, int max);
+    public static string UnderMouse()
+    {
+        GetCursorPos(out var p);
+        var name = stackalloc char[200];
+        return $"the mouse is at {p.X}, {p.Y} over {new string(name, 0, GetClassNameW(WindowFromPoint(p), name, 200))}";
+    }
+
     public static void MouseTo(double x, double y) { SetCursorPos((int)x, (int)y); Thread.Sleep(100); }
 
     public static void Keys(params byte[] keys)

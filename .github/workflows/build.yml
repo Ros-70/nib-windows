@@ -40,7 +40,7 @@ jobs:
       - name: Try the installed app
         run: |
           function Install { $p = Start-Process "out\$env:SETUP" '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru; if ($p.ExitCode) { throw "the installer failed: $($p.ExitCode)" } }
-          function Drive($what) { & drive\Nib.Drive.exe $env:NIB tests\Nib.Tests\Data\android.nibbackup shots $what; if ($LASTEXITCODE) { exit 1 } }
+          function Drive($what) { & drive\Nib.Drive.exe $env:NIB tests\Nib.Tests\Data\android.nibbackup shots $what; if ($LASTEXITCODE) { $script:bad = $true } }
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "screen size stays: $_" }
           Install
           Drive first
@@ -53,6 +53,7 @@ jobs:
           $notes = Get-ChildItem "$env:LOCALAPPDATA\Nib*notes" -Recurse -Filter *.ink
           if (-not $notes) { throw 'removing the app removed the notes' }
           "the notes are still there after removing the app: $($notes.Count) pages"
+          if ($bad) { exit 1 }
       - name: Save the pictures
         if: always()
         run: |

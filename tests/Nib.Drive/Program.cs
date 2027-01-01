@@ -20,8 +20,8 @@ try
         case "again": Again(); break;
         case "trail": Trail(); break;
     }
-    Console.WriteLine($"{part}: everything worked");
-    return 0;
+    Console.WriteLine($"{part}: " + (nib.Wrong == 0 ? "everything worked" : $"{nib.Wrong} things are wrong"));
+    return nib.Wrong;
 }
 catch (Exception e)
 {
@@ -108,6 +108,7 @@ void First()
 
     // ---- Mouse, keys and wheel ----
     Hand.Mouse(Hand.Line(page.Left + page.Width * .35f, y + 130, page.Left + page.Width * .5f, y + 130));
+    Console.WriteLine(Hand.UnderMouse());
     nib.Check(nib.Ink(page.Left + page.Width * .42f, y + 130, 8), "the mouse draws");
     Hand.Keys(0x11, 0x5A);
     Thread.Sleep(250);
@@ -220,6 +221,7 @@ void Trail()
 
 public sealed class Driver(string exe, string shots)
 {
+    public int Wrong;
     private Process? process;
     private IntPtr window;
 
@@ -340,7 +342,9 @@ public sealed class Driver(string exe, string shots)
     public void Check(bool good, string what)
     {
         Console.WriteLine((good ? "ok   " : "WRONG ") + what);
-        if (!good) throw new Exception("wrong: " + what);
+        if (good) return;
+        Wrong++;
+        Shot($"wrong-{Wrong}");
     }
     public void WaitFor(Func<bool> good, string what, double seconds = 12) => WaitFor(good, () => what, seconds);
     public void WaitFor(Func<bool> good, Func<string> what, double seconds = 12)

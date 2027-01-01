@@ -327,9 +327,10 @@ public sealed class PageView : Screen
         if (tools.Tool != tool) { tools.Choose(tool); return; }
         // This very tap has just closed the panel.
         if (DateTime.Now - closedAt < TimeSpan.FromMilliseconds(300)) return;
-        open = Ui.Panel(tool == Tool.Pen ? pen : eraser, tool == Tool.Pen ? PenChoices() : EraserChoices(tools));
-        open.Closed += (_, _) => { closedAt = DateTime.Now; open = null; };
-        open.IsOpen = true;
+        if (open != null) open.IsOpen = false;
+        var mine = open = Ui.Panel(tool == Tool.Pen ? pen : eraser, tool == Tool.Pen ? PenChoices() : EraserChoices(tools));
+        mine.Closed += (_, _) => { closedAt = DateTime.Now; if (open == mine) open = null; };
+        mine.IsOpen = true;
     }
 
     private static InkPoint[] Wave(float w, float h, int n, float from, float high, float turns, Func<float, float> force) =>
