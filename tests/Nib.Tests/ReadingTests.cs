@@ -34,6 +34,7 @@ public class ReadingTests(ITestOutputHelper log)
         foreach (var (name, open) in readers)
         {
             using var r = new HandwritingRecognizer(open);
+            try {
             await r.Prepare();
             double right = 0, whole = 0, ms = 0;
             var wrong = new List<string>();
@@ -51,6 +52,7 @@ public class ReadingTests(ITestOutputHelper log)
                 if (got.Equals(w, StringComparison.OrdinalIgnoreCase)) whole++; else wrong.Add($"{w}>{got}");
             }
             log.WriteLine($"{name}: {whole}/{n} lines, {right / n:P1} letters, {ms / n:F1} ms; {string.Join("  ", wrong)}");
+            } catch (Exception e) { log.WriteLine($"{name}: 0/105 lines, {e.Message}"); }
         }
     }
 

@@ -65,7 +65,7 @@ public sealed class WindowsInkReader : ILineReader
             {
                 var rule = MathF.Round(strokes.Max(s => s.Max(p => p.Y)) / lineHeight);
                 dynamic guide = Activator.CreateInstance(Type.GetTypeFromCLSID(Guide, true)!)!;
-                dynamic box = Activator.CreateInstance(Type.GetTypeFromCLSID(Rectangle, true)!)!;
+                dynamic box = guide.WritingBox ?? Activator.CreateInstance(Type.GetTypeFromProgID("msinkaut.InkRectangle", true)!)!;
                 (box.Top, box.Left, box.Bottom, box.Right) = ((int)((rule - 1) * LineHeight), 0, (int)(rule * LineHeight), (int)(pageWidth * scale));
                 guide.WritingBox = box;
                 guide.DrawnBox = box;
