@@ -18,6 +18,7 @@ public sealed class WindowsInkReader : ILineReader
     private const float LineHeight = 1092f;
     private static readonly Guid InkDisp = new("937C1A34-151D-4610-9CA6-A8CC9BDB5D83");
 
+    public int Flags;
     private readonly dynamic recognizer;
     public string Name { get; }
 
@@ -60,6 +61,7 @@ public sealed class WindowsInkReader : ILineReader
                 Mine(ink.CreateStroke(packed, null));
             }
             dynamic all = Mine(ink.Strokes);
+            if (Flags != 0) context.RecognitionFlags = Flags;
             context.Strokes = all;
             context.EndInkInput();
             var status = 0;
@@ -68,7 +70,7 @@ public sealed class WindowsInkReader : ILineReader
             dynamic others = Mine(result.AlternatesFromSelection(0, -1, 6));
             var guesses = new List<string>();
             for (var i = 0; i < (int)others.Count; i++) guesses.Add((string)Mine(others.Item(i)).String);
-            return guesses;
+            guesses.Add("top:" + (string)result.TopString); return guesses;
         }
         finally
         {
