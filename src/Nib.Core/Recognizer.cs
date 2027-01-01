@@ -1,7 +1,7 @@
 namespace Nib;
 
 /// <summary>Turns one line of ink into guesses, the best first. The Windows recognizer is behind it.</summary>
-public interface ILineReader
+public interface ILineReader : IDisposable
 {
     IReadOnlyList<string> Read(InkPoint[][] strokes, float lineHeight);
 }
@@ -86,6 +86,7 @@ public sealed class HandwritingRecognizer(Func<ILineReader> open) : IDisposable
     public void Dispose()
     {
         Interlocked.Increment(ref request);
+        worker.Run(() => reader?.Dispose());
         worker.Dispose();
     }
 }

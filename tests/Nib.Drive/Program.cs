@@ -256,7 +256,7 @@ public sealed class Driver(string exe, string shots)
     {
         Tap("CloseNib");
         if (!process!.WaitForExit(15_000)) throw new Exception("Nib did not close");
-        Check(process.ExitCode == 0, "Nib closes normally");
+        Check(process.ExitCode == 0, "Nib closes normally" + (process.ExitCode == 0 ? "" : $" ({process.ExitCode:X8})"));
         var crash = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Nib DEBUG notes", "last-crash.txt");
         if (File.Exists(crash)) throw new Exception("Nib had a fault:\n" + File.ReadAllText(crash));
     }

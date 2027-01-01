@@ -20,6 +20,8 @@ public abstract class Screen : UserControl
     public virtual void Opened() { }
     /// <summary>It is left, or Nib closes: everything has to be saved.</summary>
     public virtual void Left() { }
+    /// <summary>Nib closes: nothing may still be running after this.</summary>
+    public virtual void Finish() { }
     public virtual void GoBack() { }
     /// <summary>True when the keys meant something here.</summary>
     public virtual bool Keys(Key key, ModifierKeys with) => false;
@@ -180,5 +182,11 @@ public sealed class MainWindow : Window
         Tools.Set.Maximized = WindowState == WindowState.Maximized || (WindowState == WindowState.Minimized && Tools.Set.Maximized);
         if (RestoreBounds is { IsEmpty: false } b) Tools.Set.Window = [b.Left, b.Top, b.Width, b.Height];
         Tools.Save();
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        current.Finish();
+        base.OnClosed(e);
     }
 }

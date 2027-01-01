@@ -151,6 +151,8 @@ public sealed class PageView : Screen
         Save();
     }
 
+    public override void Finish() => Close();
+
     private void Close()
     {
         if (closed) return;

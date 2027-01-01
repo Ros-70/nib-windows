@@ -46,32 +46,37 @@ public sealed class WindowsInkReader : ILineReader
     public IReadOnlyList<string> Read(InkPoint[][] strokes, float lineHeight)
     {
         var scale = LineHeight / lineHeight;
-        dynamic ink = Activator.CreateInstance(Type.GetTypeFromCLSID(InkDisp, true)!)!;
-        dynamic context = recognizer.CreateRecognizerContext();
+        // Everything is handed back to Windows at once, not at some later time when it may be closing.
+        var used = new Stack<object>();
+        dynamic Mine(dynamic? o) { if (o is not null) used.Push(o); return o!; }
+        dynamic ink = Mine(Activator.CreateInstance(Type.GetTypeFromCLSID(InkDisp, true)!)!);
+        dynamic context = Mine(recognizer.CreateRecognizerContext());
         try
         {
             foreach (var s in strokes)
             {
                 var packed = new int[s.Length * 2];
                 for (var i = 0; i < s.Length; i++) { packed[2 * i] = (int)(s[i].X * scale); packed[2 * i + 1] = (int)(s[i].Y * scale); }
-                ink.CreateStroke(packed, null);
+                Mine(ink.CreateStroke(packed, null));
             }
-            context.Strokes = ink.Strokes;
+            dynamic all = Mine(ink.Strokes);
+            context.Strokes = all;
             context.EndInkInput();
             var status = 0;
-            dynamic? result = context.Recognize(ref status);
+            dynamic? result = Mine(context.Recognize(ref status));
             if (result == null) return [];
-            dynamic others = result.AlternatesFromSelection(0, -1, 6);
+            dynamic others = Mine(result.AlternatesFromSelection(0, -1, 6));
             var guesses = new List<string>();
-            for (var i = 0; i < (int)others.Count; i++) guesses.Add((string)others.Item(i).String);
+            for (var i = 0; i < (int)others.Count; i++) guesses.Add((string)Mine(others.Item(i)).String);
             return guesses;
         }
         finally
         {
-            Marshal.FinalReleaseComObject(context);
-            Marshal.FinalReleaseComObject(ink);
+            while (used.TryPop(out var o)) if (Marshal.IsComObject(o)) Marshal.FinalReleaseComObject(o);
         }
     }
+
+    public void Dispose() => Marshal.FinalReleaseComObject(recognizer);
 
     /// <summary>The same recognizer through the newer interface, in case the other one is ever missing.</summary>
     private sealed class StoreReader(InkRecognizerContainer container) : ILineReader
@@ -87,6 +92,8 @@ public sealed class WindowsInkReader : ILineReader
             }
             catch (Exception e) when (e is COMException or InvalidCastException or NullReferenceException) { return null; }
         }
+
+        public void Dispose() { }
 
         public IReadOnlyList<string> Read(InkPoint[][] strokes, float lineHeight)
         {

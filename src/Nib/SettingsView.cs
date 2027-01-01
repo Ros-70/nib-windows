@@ -29,6 +29,7 @@ public sealed class SettingsView : Screen
         Fill();
     }
 
+    public override void Finish() => from.Finish();
     public override void GoBack() => window.Show(from);
 
     private StackPanel Section(string name)
