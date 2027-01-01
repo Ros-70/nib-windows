@@ -15,6 +15,7 @@ using Vortice.DXGI;
 using Vortice.Mathematics;
 using static Nib.Native;
 using AlphaMode = Vortice.DXGI.AlphaMode;
+using BitmapInterpolationMode = Vortice.Direct2D1.BitmapInterpolationMode;
 
 namespace Nib;
 
@@ -373,7 +374,9 @@ public sealed unsafe class PageSurface : HwndHost, ICanvasView
         round = ((ID2D1Factory)factory).CreateStrokeStyle(new StrokeStyleProperties { StartCap = CapStyle.Round, EndCap = CapStyle.Round, DashCap = CapStyle.Round, LineJoin = LineJoin.Round, MiterLimit = 10f });
         MakeTargets();
 
-        composition = DComp.DCompositionCreateDevice3<IDCompositionDesktopDevice>(dxgi);
+        var desktop = new Guid("5F4633FE-1E08-4CB8-8C75-CE24333F5602");
+        Marshal.ThrowExceptionForHR(DCompositionCreateDevice3(dxgi.NativePointer, ref desktop, out var made3));
+        composition = new IDCompositionDesktopDevice(made3);
         composition.CreateTargetForHwnd(window, true, out place).CheckError();
         visual = composition.CreateVisual();
         visual.SetContent(swap);

@@ -74,6 +74,7 @@ internal static unsafe partial class Native
     [DllImport("user32.dll", SetLastError = true)] public static extern bool GetPointerDeviceRects(IntPtr device, out RECT deviceRect, out RECT displayRect);
     [DllImport("user32.dll")] public static extern bool SetWindowFeedbackSetting(IntPtr h, int feedback, uint flags, uint size, int* setting);
     [DllImport("kernel32.dll")] public static extern uint WaitForSingleObjectEx(IntPtr handle, uint ms, bool alertable);
+    [DllImport("dcomp.dll")] public static extern int DCompositionCreateDevice3(IntPtr renderingDevice, ref Guid iid, out IntPtr device);
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int attribute, ref int value, int size);
 
     [StructLayout(LayoutKind.Sequential)] private struct ICONINFO { public int fIcon, xHotspot, yHotspot; public IntPtr hbmMask, hbmColor; }
