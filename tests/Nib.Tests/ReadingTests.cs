@@ -57,20 +57,22 @@ public class ReadingTests(ITestOutputHelper log)
     [Fact] public void Guesses()
     {
         using var r = WindowsInkReader.Open();
-        foreach (var size in new[] { 300f, 500f, 700f, 900f, 1092f, 1400f, 2000f, 3000f, 5000f })
+        var any = new Random(5);
+        InkPoint[] Rough(InkPoint[] s, float by) => [.. s.Select(p => p with { X = p.X + ((float)any.NextDouble() - .5f) * 2 * by, Y = p.Y + ((float)any.NextDouble() - .5f) * 2 * by })];
+        foreach (var noise in new[] { 0f, .3f, .8f }) foreach (var size in new[] { 100f, 150f, 200f, 300f, 400f, 1092f, 2600f })
         {
             WindowsInkReader.LineHeight = size;
             double right = 0, n = 0;
             var wrong = new List<string>();
             for (var seed = 1; seed <= 6; seed++) foreach (var w in Words)
             {
-                var got = Reading.Best(r.Read([.. Strokes.Write(w, 120, 208, 62, seed * 100 + w.Length, .05f * (seed - 1), .1f * (seed % 3)).Select(s => s.Points)], 104));
+                var got = Reading.Best(r.Read([.. Strokes.Write(w, 120, 208, 62, seed * 100 + w.Length, .05f * (seed - 1), .1f * (seed % 3)).Select(s => Rough(s.Points, noise))], 104));
                 right += Right(w, got);
                 n++;
                 if (!got.Equals(w, StringComparison.OrdinalIgnoreCase)) wrong.Add($"{w}>{got}");
             }
-            log.WriteLine($"guesses for {size}: {right / n:P1}, wrong {wrong.Count}: " + string.Join("  ", wrong.Take(30)));
-            log.WriteLine($"guesses for {size}: " + string.Join("   ", "ABCDEFGHILMNOPRSTWY0123456789".Select(c => c + ">" + r.Read([.. Strokes.Write(c.ToString(), 120, 208, 62).Select(s => s.Points)], 104).FirstOrDefault())));
+            log.WriteLine($"guesses for {size} noise {noise}: {right / n:P1}, wrong {wrong.Count}: " + string.Join("  ", wrong.Take(30)));
+            log.WriteLine($"guesses for {size} noise {noise}: " + string.Join("   ", "ABCDEFGHILMNOPRSTWY0123456789".Select(c => c + ">" + r.Read([.. Strokes.Write(c.ToString(), 120, 208, 62).Select(s => Rough(s.Points, noise))], 104).FirstOrDefault())));
         }
         WindowsInkReader.LineHeight = 1092f;
     }
