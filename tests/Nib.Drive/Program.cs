@@ -212,8 +212,7 @@ void Big()
     nib.Check(nib.Dpi == 144, $"the screen is at 150 % ({nib.Dpi})");
     nib.Shot("big-library");
     nib.Tap("Notebook");
-    nib.WaitFor(() => nib.Text("PageLabel") is "1 of 2" or "2 of 2", "the notebook opens");
-    nib.Tap("PreviousPage");
+    nib.WaitFor(() => nib.Text("PageLabel").Contains(" of "), "the notebook opens");
     var page = nib.Page();
     nib.WaitFor(() => nib.Text("Status").StartsWith("Read"), "handwriting is ready");
     var (x, y) = (page.Left + page.Width * .3f, page.Top + page.Height * .75f);
@@ -224,7 +223,11 @@ void Big()
     });
     Thread.Sleep(300);
     Hand.PenAway();
+    nib.Write("meeting at ten", 2);
+    nib.WaitFor(() => nib.Value("ReadText").ToLower().Contains("meeting at ten"), "writing at 150 % is read");
+    Hand.PenAway();
     nib.Shot("big-page");
+    nib.Tap("Undo");
     nib.Tap("Undo");
     nib.Tap("Pen");
     nib.Shot("big-pen-choices");
