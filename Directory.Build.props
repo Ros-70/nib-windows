@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <!-- The one place for the version. Trial builds have their own name, data folder and a DEBUG label. -->
+    <Version>0.1.0</Version>
+    <NibVersion>0.1</NibVersion>
+    <NibTrial>true</NibTrial>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>
