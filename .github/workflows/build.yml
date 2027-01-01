@@ -1,0 +1,23 @@
+name: Build
+on:
+  push:
+    branches: [main, 'try/**'] # try/… branches are tested but never released
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults: { run: { shell: pwsh } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj') }}
+      - name: Test the logic
+        run: dotnet test tests/Nib.Tests -c Release --logger "console;verbosity=detailed" --nologo

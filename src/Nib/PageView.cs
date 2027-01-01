@@ -396,7 +396,7 @@ public sealed class PageView : Screen
 
             box.Children.Add(Ui.Text("Thickness", 14, "Ink", false, new Thickness(2, 6, 0, 0)));
             var preview = new Drawing((c, w, h) => DrawOne(c, new InkStroke(tools.Set.PenColor, tools.Set.PenWidth, Wave(w, h, 40, 0.06f, 0.2f, 9f, _ => 0.5f), tools.Set.Pen))) { Height = 46 };
-            var slider = new Slider { Minimum = 1, Maximum = 14, Value = tools.Set.PenWidth };
+            var slider = new Slider { Minimum = 0.8, Maximum = 12, Value = tools.Set.PenWidth };
             AutomationProperties.SetAutomationId(slider, "Thickness");
             slider.ValueChanged += (_, e) => { tools.Change(s => s.PenWidth = (float)Math.Round(e.NewValue, 1)); preview.InvalidateVisual(); };
             box.Children.Add(slider);
