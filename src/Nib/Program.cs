@@ -53,6 +53,8 @@ public static class Program
             MessageBox.Show($"Nib could not open its notes: {e.Message}\n\nThey are in {Edition.Data}", Edition.Name);
             return;
         }
+        // Work that starts while the window is being made has to come back to this thread too.
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(app.Dispatcher));
         var window = new MainWindow(store, new Tools(Path.Combine(Edition.Data, "settings.json")));
         ThreadPool.RegisterWaitForSingleObject(call, (_, _) => app.Dispatcher.BeginInvoke(window.ComeForward), null, -1, false);
         app.Run(window);
