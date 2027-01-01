@@ -288,7 +288,7 @@ public sealed unsafe class PageSurface : HwndHost, ICanvasView
     public void Wheel(int turned, float x, float y, bool sideways)
     {
         var step = turned / 120f * 96f * Density;
-        if (GetKeyState(0x11) < 0) Canvas.ZoomBy(MathF.Pow(1.0015f, turned), x, y);
+        if (GetKeyState(0x11) < 0) Canvas.ZoomBy(MathF.Pow(1.0015f, turned), x, y, PenClock.Now);
         else if (sideways) Canvas.Scroll(step, 0f);
         else if (GetKeyState(0x10) < 0) Canvas.Scroll(-step, 0f);
         else Canvas.Scroll(0f, -step);

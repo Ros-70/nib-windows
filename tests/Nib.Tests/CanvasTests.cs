@@ -138,7 +138,7 @@ public class CanvasTests
         var p = Assert.Single(Ink).Points[0];
         float X() => (p.X - canvas.PanX) * canvas.Zoom + canvas.SideMargin;
         var x = X();
-        canvas.ZoomBy(2f, x, 300);
+        canvas.ZoomBy(2f, x, 300, now);
         Assert.Equal(x, X(), 1f);
         Wait(300);
         Assert.Null(canvas.NextTick);

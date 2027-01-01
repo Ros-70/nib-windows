@@ -98,12 +98,12 @@ public sealed class InkCanvas(Tools tools, ICanvasView view)
     public void Scroll(float dx, float dy) => PanTo(PanX + dx / Zoom, PanY + dy / Zoom);
 
     /// <summary>Zooms and keeps the place under (x, y) where it is.</summary>
-    public void ZoomBy(float factor, float x, float y)
+    public void ZoomBy(float factor, float x, float y, long now)
     {
         float anchorX = ToPageX(x), anchorY = ToPageY(y);
         SetZoom(userZoom * factor);
         PanTo(anchorX - (x - SideMargin) / Zoom, anchorY - y / Zoom);
-        settleAt = PenClock.Now + 160;
+        settleAt = now + 160;
     }
 
     private void SetZoom(float to)
