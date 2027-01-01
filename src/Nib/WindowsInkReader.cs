@@ -10,26 +10,21 @@ public sealed class NoEnglishHandwritingException() : Exception("English handwri
 
 /// <summary>
 /// Windows' own handwriting recognizer, which works without the internet. It is called through the interface for desktop
-/// programs, which takes hints and gives guesses for a whole line.
+/// programs, which gives guesses for a whole line. Hints about the ruled line and the words before made no difference in tests, so none are given.
 /// </summary>
 public sealed class WindowsInkReader : ILineReader
 {
     /// <summary>A ruled line on paper is about 11 mm high; the recognizer counts in hundredths of a millimetre.</summary>
     private const float LineHeight = 1092f;
-    private static readonly Guid InkDisp = new("937C1A34-151D-4610-9CA6-A8CC9BDB5D83"), Guide = new("8770D941-A63A-4671-A375-2855A18EBA73"), Rectangle = new("43FB1553-AD74-4EE8-88E4-3E6DAAC915DB");
+    private static readonly Guid InkDisp = new("937C1A34-151D-4610-9CA6-A8CC9BDB5D83");
 
     private readonly dynamic recognizer;
     public string Name { get; }
-    /// <summary>Tells the recognizer where the ruled line is.</summary>
-    public bool UseGuide { get; init; }
-    /// <summary>Tells the recognizer what stands before.</summary>
-    public bool UseBefore { get; init; }
 
     private WindowsInkReader(dynamic recognizer) { this.recognizer = recognizer; Name = recognizer.Name; }
 
     /// <summary>English of any country; American first, because that is what Nib uses on Android too.</summary>
-    public static ILineReader Open() => Open(false, false);
-    public static ILineReader Open(bool guide, bool before)
+    public static ILineReader Open()
     {
         try
         {
@@ -42,13 +37,13 @@ public sealed class WindowsInkReader : ILineReader
                 if (languages.Contains(1033)) { best = one; break; }
                 if (languages.Any(l => (l & 0x3FF) == 9)) best ??= one;
             }
-            if (best != null) return new WindowsInkReader(best) { UseGuide = guide, UseBefore = before };
+            if (best != null) return new WindowsInkReader(best);
         }
         catch (COMException) { }
         return StoreReader.TryOpen() ?? throw new NoEnglishHandwritingException();
     }
 
-    public IReadOnlyList<string> Read(InkPoint[][] strokes, float lineHeight, float pageWidth, string before)
+    public IReadOnlyList<string> Read(InkPoint[][] strokes, float lineHeight)
     {
         var scale = LineHeight / lineHeight;
         dynamic ink = Activator.CreateInstance(Type.GetTypeFromCLSID(InkDisp, true)!)!;
@@ -61,19 +56,6 @@ public sealed class WindowsInkReader : ILineReader
                 for (var i = 0; i < s.Length; i++) { packed[2 * i] = (int)(s[i].X * scale); packed[2 * i + 1] = (int)(s[i].Y * scale); }
                 ink.CreateStroke(packed, null);
             }
-            if (UseGuide)
-            {
-                var rule = MathF.Round(strokes.Max(s => s.Max(p => p.Y)) / lineHeight);
-                dynamic guide = Activator.CreateInstance(Type.GetTypeFromCLSID(Guide, true)!)!;
-                dynamic box = guide.WritingBox ?? Activator.CreateInstance(Type.GetTypeFromProgID("msinkaut.InkRectangle", true)!)!;
-                (box.Top, box.Left, box.Bottom, box.Right) = ((int)((rule - 1) * LineHeight), 0, (int)(rule * LineHeight), (int)(pageWidth * scale));
-                guide.WritingBox = box;
-                guide.DrawnBox = box;
-                guide.Rows = 1;
-                guide.Columns = 0;
-                context.Guide = guide;
-            }
-            if (UseBefore) context.PrefixText = before;
             context.Strokes = ink.Strokes;
             context.EndInkInput();
             var status = 0;
@@ -106,7 +88,7 @@ public sealed class WindowsInkReader : ILineReader
             catch (Exception e) when (e is COMException or InvalidCastException or NullReferenceException) { return null; }
         }
 
-        public IReadOnlyList<string> Read(InkPoint[][] strokes, float lineHeight, float pageWidth, string before)
+        public IReadOnlyList<string> Read(InkPoint[][] strokes, float lineHeight)
         {
             var scale = 40f / lineHeight;
             var all = new InkStrokeContainer();

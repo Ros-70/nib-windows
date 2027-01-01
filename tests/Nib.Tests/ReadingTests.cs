@@ -24,17 +24,15 @@ public class ReadingTests(ITestOutputHelper log)
         return Math.Max(0, 1 - d[a.Length, b.Length] / (double)a.Length);
     }
 
-    [Fact] public async Task WaysToAskAreCompared()
+    [Fact] public async Task MadeUpWordsAreRead()
     {
         var readers = new (string, Func<ILineReader>)[]
         {
-            ("plain", () => WindowsInkReader.Open(false, false)), ("guide", () => WindowsInkReader.Open(true, false)), ("before", () => WindowsInkReader.Open(false, true)),
-            ("guide+before", () => WindowsInkReader.Open(true, true)), ("newer interface", () => WindowsInkReader.OpenStoreReader()!)
+            ("desktop interface", WindowsInkReader.Open), ("newer interface", () => WindowsInkReader.OpenStoreReader()!)
         };
         foreach (var (name, open) in readers)
         {
             using var r = new HandwritingRecognizer(open);
-            try {
             await r.Prepare();
             double right = 0, whole = 0, ms = 0;
             var wrong = new List<string>();
@@ -44,7 +42,7 @@ public class ReadingTests(ITestOutputHelper log)
                 var ink = Strokes.Write(w, 120, 208, 62, seed * 100 + w.Length, .05f * (seed - 1), .1f * (seed - 1)).ToArray();
                 var above = Strokes.Write("notes for", 120, 104, 62, seed).ToArray();
                 r.Reset();
-                var read = (await r.Read([above, ink], 104, 2000))!.Value;
+                var read = (await r.Read([above, ink], 104))!.Value;
                 var got = read.Lines.FirstOrDefault(l => l.Strokes == ink)?.Text ?? "";
                 n++;
                 right += Right(w, got);
@@ -52,7 +50,7 @@ public class ReadingTests(ITestOutputHelper log)
                 if (got.Equals(w, StringComparison.OrdinalIgnoreCase)) whole++; else wrong.Add($"{w}>{got}");
             }
             log.WriteLine($"{name}: {whole}/{n} lines, {right / n:P1} letters, {ms / n:F1} ms; {string.Join("  ", wrong)}");
-            } catch (Exception e) { log.WriteLine($"{name}: 0/105 lines, {e.Message}"); }
+            Assert.True(right / n > 0.95, $"{name} reads only {right / n:P1} of the letters");
         }
     }
 
@@ -61,11 +59,11 @@ public class ReadingTests(ITestOutputHelper log)
         using var r = new HandwritingRecognizer(WindowsInkReader.Open);
         await r.Prepare();
         InkStroke[] one = [.. Strokes.Write("hello", 120, 104, 62)], two = [.. Strokes.Write("water", 120, 208, 62)];
-        var first = (await r.Read([one, two], 104, 2000))!.Value;
+        var first = (await r.Read([one, two], 104))!.Value;
         Assert.Equal("hello water", string.Join(" ", first.Lines.Select(l => l.Text)).ToLowerInvariant());
-        Assert.Equal(0, (await r.Read([[.. one], [.. two]], 104, 2000))!.Value.Ms);
+        Assert.Equal(0, (await r.Read([[.. one], [.. two]], 104))!.Value.Ms);
         var t = Stopwatch.StartNew();
-        for (var i = 0; i < 20; i++) await r.Read([one, two, [.. Strokes.Write("notes", 120, 312, 62, i)]], 104, 2000);
+        for (var i = 0; i < 20; i++) await r.Read([one, two, [.. Strokes.Write("notes", 120, 312, 62, i)]], 104);
         log.WriteLine($"one line: {t.ElapsedMilliseconds / 20.0} ms");
         Assert.True(t.ElapsedMilliseconds < 20 * 150);
     }

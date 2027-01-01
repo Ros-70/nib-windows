@@ -3,8 +3,7 @@ namespace Nib;
 /// <summary>Turns one line of ink into guesses, the best first. The Windows recognizer is behind it.</summary>
 public interface ILineReader
 {
-    /// <param name="before">The text just before this ink, which can help.</param>
-    IReadOnlyList<string> Read(InkPoint[][] strokes, float lineHeight, float pageWidth, string before);
+    IReadOnlyList<string> Read(InkPoint[][] strokes, float lineHeight);
 }
 
 /// <summary>
@@ -50,7 +49,7 @@ public sealed class HandwritingRecognizer(Func<ILineReader> open) : IDisposable
     }
 
     /// <summary>The lines from top to bottom and the time taken in milliseconds (0 when nothing had changed). Null when a newer question came meanwhile.</summary>
-    public Task<(List<ReadLine> Lines, double Ms)?> Read(IReadOnlyList<InkStroke[]> lines, float lineHeight, float pageWidth)
+    public Task<(List<ReadLine> Lines, double Ms)?> Read(IReadOnlyList<InkStroke[]> lines, float lineHeight)
     {
         var mine = Interlocked.Increment(ref request);
         return worker.Run<(List<ReadLine>, double)?>(() =>
@@ -66,22 +65,20 @@ public sealed class HandwritingRecognizer(Func<ILineReader> open) : IDisposable
                 // The pen is writing again: what it writes now will be read after it.
                 if (mine != Volatile.Read(ref request)) return null;
                 changed = true;
-                var above = i > 0 ? cache.GetValueOrDefault(lines[i - 1]) ?? "" : "";
-                cache[lines[i]] = ReadOne(lines[i], lineHeight, pageWidth, above);
+                cache[lines[i]] = ReadOne(lines[i], lineHeight);
             }
             var ms = changed ? System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds : 0;
             return ([.. lines.Select(l => new ReadLine((l.Min(s => s.Top) + l.Max(s => s.Bottom)) / 2f, cache[l], l)).Where(l => !string.IsNullOrWhiteSpace(l.Text))], ms);
         });
     }
 
-    private string ReadOne(InkStroke[] line, float lineHeight, float pageWidth, string above)
+    private string ReadOne(InkStroke[] line, float lineHeight)
     {
         var texts = new List<string>();
         foreach (var piece in Reading.Pieces(line, lineHeight))
         {
             if (piece.Sign != null) { texts.Add(piece.Sign); continue; }
-            var before = texts.Count == 0 && above.Length > 0 ? above[Math.Max(0, above.Length - 19)..] + " " : "";
-            texts.Add(Reading.Best([.. reader!.Read(piece.Ink!, lineHeight, pageWidth, before).Select(t => t.Trim())]));
+            texts.Add(Reading.Best([.. reader!.Read(piece.Ink!, lineHeight).Select(t => t.Trim())]));
         }
         return string.Join(" ", texts.Where(t => !string.IsNullOrWhiteSpace(t)));
     }

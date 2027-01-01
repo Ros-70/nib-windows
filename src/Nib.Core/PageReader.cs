@@ -26,7 +26,7 @@ public sealed class PageReader(HandwritingRecognizer recognizer, PageRenderer re
         var rows = paper.HasRules() ? LineSplitter.ByRules(strokes, spacing) : LineSplitter.ByPosition(strokes, spacing / 5f);
         // Boxes ticked on a planner, or notes side by side on the endless page, are not one line.
         var lines = renderer.Endless || paper.IsTemplate() ? LineSplitter.Apart(rows, spacing * 3f) : rows;
-        if (await recognizer.Read([.. lines, .. cells.SelectMany(c => c.Lines)], spacing, renderer.PageWidth) is not { } read) return null;
+        if (await recognizer.Read([.. lines, .. cells.SelectMany(c => c.Lines)], spacing) is not { } read) return null;
 
         var found = read.Lines.ToDictionary(l => l.Strokes, l => l.Text);
         var parts = read.Lines.Where(l => !inTables.Contains(l.Strokes[0])).Select(l => (l.Y, l.Text)).ToList();
