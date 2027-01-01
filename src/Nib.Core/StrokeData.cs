@@ -82,12 +82,12 @@ public sealed class InkStroke(int color, float baseWidth, InkPoint[] points, Kin
         var best = float.MaxValue;
         if (Outline() is { } o)
         {
-            for (var i = 0; i < o.Length - 2; i += 2) best = Math.Min(best, Geometry.ToSegment(x, y, o[i], o[i + 1], o[i + 2], o[i + 3]));
+            for (var i = 0; i < o.Length - 2; i += 2) best = Math.Min(best, Plane.ToSegment(x, y, o[i], o[i + 1], o[i + 2], o[i + 3]));
             return best;
         }
-        if (points.Length == 1) return Geometry.Hypot(points[0].X - x, points[0].Y - y);
+        if (points.Length == 1) return Plane.Hypot(points[0].X - x, points[0].Y - y);
         for (var i = 1; i < points.Length; i++)
-            best = Math.Min(best, Geometry.ToSegment(x, y, points[i - 1].X, points[i - 1].Y, points[i].X, points[i].Y));
+            best = Math.Min(best, Plane.ToSegment(x, y, points[i - 1].X, points[i - 1].Y, points[i].X, points[i].Y));
         return best;
     }
 
@@ -105,7 +105,7 @@ public sealed class InkStroke(int color, float baseWidth, InkPoint[] points, Kin
     }
 }
 
-public static class Geometry
+public static class Plane
 {
     public static float Hypot(float a, float b) => MathF.Sqrt(a * a + b * b);
 
@@ -121,7 +121,7 @@ public static class Geometry
 /// Typed or dictated text. Flowing text starts at X with its first line written on height Y.
 /// A centred label (inside a shape) has its middle at height Y.
 /// </summary>
-public sealed class TextBlock(string text, float size, int color, float x, float y, float width, bool centered)
+public sealed class TypedText(string text, float size, int color, float x, float y, float width, bool centered)
 {
     public string Text => text;
     public float Size => size;
@@ -159,11 +159,11 @@ public sealed class MarkBlock(bool isLink, string text, float x, float y, float 
 
 /// <summary>Everything on one page. ReadText is the handwriting and typed text, as last read.</summary>
 public sealed class PageContent(
-    IReadOnlyList<InkStroke> strokes, IReadOnlyList<TextBlock> texts, IReadOnlyList<TableBlock>? tables = null, string? readText = null,
+    IReadOnlyList<InkStroke> strokes, IReadOnlyList<TypedText> texts, IReadOnlyList<TableBlock>? tables = null, string? readText = null,
     IReadOnlyList<PictureBlock>? pictures = null, IReadOnlyList<MarkBlock>? marks = null)
 {
     public IReadOnlyList<InkStroke> Strokes => strokes;
-    public IReadOnlyList<TextBlock> Texts => texts;
+    public IReadOnlyList<TypedText> Texts => texts;
     public IReadOnlyList<TableBlock> Tables { get; } = tables ?? [];
     public string? ReadText => readText;
     public IReadOnlyList<PictureBlock> Pictures { get; } = pictures ?? [];

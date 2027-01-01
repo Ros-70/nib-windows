@@ -75,7 +75,7 @@ public class ReadingTests(ITestOutputHelper log)
         await r.Prepare();
         var table = new TableBlock(100, 700, [400, 400], [104, 104], [[new("Item"), new("Number")], [new(""), new("5")]], [], 0, 2, true, false, 0, 40);
         var page = new PageContent([.. Strokes.Write("hello", 120, 208, 62), .. Strokes.Write("water", 120, 890, 62)],
-            [new TextBlock("typed words", 50, 0, 80, 404, 1800, false)], [table]);
+            [new TypedText("typed words", 50, 0, 80, 404, 1800, false)], [table]);
         var read = (await new PageReader(r, renderer).Read(page, Paper.Ruled))!.Value;
         Assert.Equal("hello\ntyped words\nitem\tnumber\nwater\t5", read.Text.ToLowerInvariant());
     }

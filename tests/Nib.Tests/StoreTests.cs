@@ -15,7 +15,7 @@ public sealed class StoreTests : IDisposable
     public void Dispose() => Directory.Delete(place, true);
     private static readonly string Android = Path.Combine(AppContext.BaseDirectory, "Data", "android.nibbackup");
 
-    private static PageContent Typed(string text) => new([], [new TextBlock(text, 50f, 0, 80f, 90f, 900f, false)], [], text);
+    private static PageContent Typed(string text) => new([], [new TypedText(text, 50f, 0, 80f, 90f, 900f, false)], [], text);
 
     [Fact] public void PasswordProtectsAndCanBeChanged()
     {

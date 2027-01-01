@@ -180,7 +180,7 @@ public sealed class LibraryView : Screen
 
     private async void NewNotebook()
     {
-        if (Sheet.Name(window, "New notebook", "Notebook name", "") is not { } name) return;
+        if (Sheet.AskName(window, "New notebook", "Notebook name", "") is not { } name) return;
         await window.Work(async () =>
         {
             var id = await window.Store.CreateNotebook(name.Length == 0 ? "Untitled notebook" : name, folder);
@@ -190,7 +190,7 @@ public sealed class LibraryView : Screen
 
     private async void Rename(Notebook n)
     {
-        if (Sheet.Name(window, "Rename", "Notebook name", n.Title) is { Length: > 0 } name) await window.Work(async () => { await window.Store.RenameNotebook(n.Id, name); await Reload(); });
+        if (Sheet.AskName(window, "Rename", "Notebook name", n.Title) is { Length: > 0 } name) await window.Work(async () => { await window.Store.RenameNotebook(n.Id, name); await Reload(); });
     }
 
     private async void Delete(Notebook n)

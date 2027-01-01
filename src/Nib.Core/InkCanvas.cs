@@ -1,4 +1,4 @@
-using static Nib.Geometry;
+using static Nib.Plane;
 
 namespace Nib;
 

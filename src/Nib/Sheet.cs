@@ -59,7 +59,7 @@ public sealed class Sheet : Window
         return said;
     }
 
-    public static string? Name(Window owner, string title, string hint, string now)
+    public static string? AskName(Window owner, string title, string hint, string now)
     {
         string? answer = null;
         var box = new TextBox { Text = now, Width = 380, MaxLength = 200 };

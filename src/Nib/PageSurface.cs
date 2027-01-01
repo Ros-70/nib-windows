@@ -615,7 +615,7 @@ public sealed unsafe class PageSurface : HwndHost, ICanvasView
                 Lines(At(from.X, from.Y), At(to.X, to.Y));
                 if (s.Kind != Kind.Arrow) break;
                 var angle = MathF.Atan2(to.Y - from.Y, to.X - from.X);
-                var head = Math.Min(s.BaseWidth * 4f + 14f, Geometry.Hypot(to.X - from.X, to.Y - from.Y) / 2f);
+                var head = Math.Min(s.BaseWidth * 4f + 14f, Plane.Hypot(to.X - from.X, to.Y - from.Y) / 2f);
                 foreach (var turn in new[] { 2.65f, -2.65f }) Lines(At(to.X, to.Y), At(to.X + head * MathF.Cos(angle + turn), to.Y + head * MathF.Sin(angle + turn)));
                 break;
         }

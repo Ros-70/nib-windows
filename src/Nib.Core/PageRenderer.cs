@@ -33,12 +33,12 @@ public sealed class PageRenderer
     }
 
     // What has been worked out is kept as long as the text or table itself.
-    private readonly ConditionalWeakTable<TextBlock, TextLayout> layouts = [];
+    private readonly ConditionalWeakTable<TypedText, TextLayout> layouts = [];
     private readonly ConditionalWeakTable<TableBlock, TableLook> tableLooks = [];
 
     // ---- Text ----
 
-    public TextLayout LayoutOf(TextBlock b) => layouts.GetValue(b, block =>
+    public TextLayout LayoutOf(TypedText b) => layouts.GetValue(b, block =>
     {
         var height = TextLayout.FontHeight(block.Size);
         // Flowing text keeps to the ruled lines; big letters take two or more lines each.
@@ -46,13 +46,13 @@ public sealed class PageRenderer
         return new TextLayout(block.Text, block.Size, block.Color, block.Width, block.Centered ? 1 : 0, step - height);
     });
 
-    private float TopOf(TextBlock b)
+    private float TopOf(TypedText b)
     {
         var layout = LayoutOf(b);
         return b.Centered ? b.Y - layout.Height / 2f : b.Y - layout.Baseline(0);
     }
 
-    public Box BoxOf(TextBlock b)
+    public Box BoxOf(TypedText b)
     {
         var layout = LayoutOf(b);
         var top = TopOf(b);

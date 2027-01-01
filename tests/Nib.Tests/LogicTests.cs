@@ -32,7 +32,7 @@ public class LogicTests
 
     [Fact] public void SavedPageReadsBackTheSame()
     {
-        var label = new TextBlock("₹25 – done", 40f, 7, 1f, 2f, 3f, true);
+        var label = new TypedText("₹25 – done", 40f, 7, 1f, 2f, 3f, true);
         var back = InkCodec.Read(InkCodec.Write(new PageContent([Stroke(1, 2), Shape(Arrow, 1, 2, 3, 4)], [label], [], "read")), 2f);
         Assert.Equal([Kind.Pen, Arrow], back.Strokes.Select(s => s.Kind));
         Assert.Equal(4f, back.Strokes[1].Points[1].Y);

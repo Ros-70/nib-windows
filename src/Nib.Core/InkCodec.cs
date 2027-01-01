@@ -144,18 +144,18 @@ public static class InkCodec
             for (var k = 0; k < points.Length; k++) points[k] = new InkPoint(r.Float(), r.Float(), r.Float(), r.Long());
             strokes[i] = new InkStroke(color, width, points, kind);
         }
-        TextBlock[] texts = [];
+        TypedText[] texts = [];
         if (version >= 2)
         {
-            texts = new TextBlock[r.Count()];
+            texts = new TypedText[r.Count()];
             for (var i = 0; i < texts.Length; i++)
             {
                 if (version == 2)
                 {
                     var rule = r.Int();
-                    texts[i] = new TextBlock(r.Text(), 25f * unit, unchecked((int)0xFF1C1C1C), 40f * unit, (rule * Rule - 6f) * unit, 920f * unit, false);
+                    texts[i] = new TypedText(r.Text(), 25f * unit, unchecked((int)0xFF1C1C1C), 40f * unit, (rule * Rule - 6f) * unit, 920f * unit, false);
                 }
-                else texts[i] = new TextBlock(r.Text(), r.Float(), r.Int(), r.Float(), r.Float(), r.Float(), r.Bool());
+                else texts[i] = new TypedText(r.Text(), r.Float(), r.Int(), r.Float(), r.Float(), r.Float(), r.Bool());
             }
         }
         TableBlock[] tables = [];
