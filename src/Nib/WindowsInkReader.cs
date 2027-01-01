@@ -15,7 +15,7 @@ public sealed class NoEnglishHandwritingException() : Exception("English handwri
 public sealed class WindowsInkReader : ILineReader
 {
     /// <summary>A ruled line on paper is about 11 mm high; the recognizer counts in hundredths of a millimetre.</summary>
-    private const float LineHeight = 1092f;
+    public static float LineHeight = 1092f;
     private static readonly Guid InkDisp = new("937C1A34-151D-4610-9CA6-A8CC9BDB5D83");
 
     private readonly dynamic recognizer;
